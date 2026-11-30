@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brain Buddies: Math and Spelling Fun</title>
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--ink:#2b2a4c;--soft:#6b6a8a;--a:#ff6b6b;--b:#4dabf7;--c:#51cf66;--d:#ffa94d;--p:#9775fa;--line:#ffe0a3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b33;--card:#2a2850;--ink:#f4f2ff;--soft:#b5b2d9;--line:#3d3a6e}}
+:root[data-theme="dark"]{--bg:#1d1b33;--card:#2a2850;--ink:#f4f2ff;--soft:#b5b2d9;--line:#3d3a6e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;padding:16px}
+h1{font-size:2rem;margin:.2em 0;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 14px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.mascot{font-size:4rem;text-align:center;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;cursor:pointer;border:none;border-radius:20px;color:#fff;font-weight:bold;padding:14px 18px;font-size:1.15rem;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.big{width:100%;font-size:1.5rem;padding:20px;margin:7px 0}
+.m{background:var(--b)}.s{background:var(--p)}.ok{background:var(--c)}.warn{background:var(--d)}.bad{background:var(--a)}
+.lvl{background:var(--card);color:var(--ink);border:3px solid var(--line);flex:1;min-width:90px}
+.lvl.on{background:var(--d);color:#fff;border-color:var(--d)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:bold}
+.bar{height:14px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.q{font-size:2.6rem;text-align:center;margin:10px 0 16px;font-weight:bold}
+.pic{font-size:6rem;text-align:center;line-height:1.1}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts button{font-size:2rem;padding:22px}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0;min-height:64px}
+.slot{width:52px;height:60px;border-bottom:5px solid var(--soft);font-size:2rem;text-align:center;font-weight:bold;text-transform:uppercase}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tiles button{width:56px;height:60px;padding:0;font-size:1.7rem;background:var(--b);text-transform:uppercase}
+.tiles button[disabled]{opacity:.25;box-shadow:none}
+.msg{text-align:center;font-size:1.4rem;min-height:2em;font-weight:bold}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pop{animation:pp .5s}
+@keyframes pp{50%{transform:scale(1.25)}}
+.stars{font-size:3rem;text-align:center;letter-spacing:6px}
+.link{background:none;color:var(--soft);box-shadow:none;font-size:1rem;padding:8px}
+textarea,input{font:inherit;width:100%;border:3px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);margin:6px 0}
+.row input{flex:1;min-width:110px;width:auto}
+.btn{display:inline-block;border-radius:20px;color:#fff;font-weight:bold;padding:14px 18px;font-size:1.15rem;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.item{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:2rem;box-shadow:none}
+.item small{font-size:.85rem}
+.item.can{border-color:var(--c)}.item.no{opacity:.55}.item.own{border-color:var(--d);background:var(--card)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var app=document.getElementById('app');
+var total=0;
+try{total=parseInt(localStorage.getItem('bb_stars')||'0',10)||0}catch(e){}
+var S={mode:null,level:1,i:0,first:0,tries:0,cur:null,ans:[],used:[],locked:false};
+var ROUNDS=8;
+var WORDS={
+1:[['cat','🐱'],['dog','🐶'],['sun','☀️'],['hat','🎩'],['pig','🐷'],['cow','🐮'],['bee','🐝'],['bus','🚌'],['fox','🦊'],['egg','🥚']],
+2:[['apple','🍎'],['tiger','🐯'],['house','🏠'],['plane','✈️'],['robot','🤖'],['pizza','🍕'],['snake','🐍'],['horse','🐴'],['cloud','☁️'],['train','🚂']],
+3:[['rabbit','🐰'],['monkey','🐵'],['rocket','🚀'],['dragon','🐉'],['banana','🍌'],['giraffe','🦒'],['penguin','🐧'],['dolphin','🐬'],['flower','🌸'],['guitar','🎸']]};
+var CHEERS=['Great job! 🎉','You got it! ⭐','Awesome! 🌟','Super! 🚀','Fantastic! 🎈','Brilliant! 🧠'];
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1);var t=a[i];a[i]=a[j];a[j]=t}return a}
+function say(t){try{var u=new SpeechSynthesisUtterance(t);u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function home(){
+S.mode=null;
+app.innerHTML='<div class="mascot">'+mascot()+'</div><h1>Brain Buddies</h1><p class="sub">Pick a game and earn stars! ⭐ '+bal()+'</p>'+shelf()+
+'<div class="card"><div class="top"><span>How tricky?</span></div><div class="row">'+
+[1,2,3,4].map(function(l){return '<button class="lvl '+(S.level===l?'on':'')+'" data-l="'+l+'">'+['🌱 Easy','🌿 Medium','🌳 Hard','📚 My List'][l-1]+'</button>'}).join('')+'</div></div>'+
+'<button class="big m" id="gm">🔢 Math Time</button><button class="big s" id="gs">🔤 Spelling Time</button><div class="row"><button class="warn" id="ml">📚 My Lists</button><button class="bad" id="rw">🎁 Rewards</button></div>';
+app.querySelectorAll('.lvl').forEach(function(b){b.onclick=function(){S.level=+b.dataset.l;home()}});
+document.getElementById('gm').onclick=function(){start('math')};
+document.getElementById('gs').onclick=function(){start('spell')};
+document.getElementById('ml').onclick=function(){lists()};
+document.getElementById('rw').onclick=function(){rewards()};
+}
+
+function start(m){
+S.custom=null;ROUNDS=8;
+if(S.level===4){var items=m==='math'?parseMath(lsGet('bb_math','')):parseWords(lsGet('bb_words',''));
+if(!items.length){return lists(m==='math'?'Add some math problems first! ➕':'Add some words first! ✏️')}
+S.custom=shuffle(items).slice(0,20);ROUNDS=S.custom.length}
+S.mode=m;S.i=0;S.first=0;S.words=S.custom?null:shuffle(WORDS[S.level]);next()}
+
+function next(){
+if(S.i>=ROUNDS){return finish()}
+S.tries=0;S.locked=false;
+S.mode==='math'?mathQ():spellQ();
+}
+
+function head(){
+return '<div class="top"><button class="link" id="back">← Home</button><span>Question '+(S.i+1)+' of '+ROUNDS+' · ⭐ '+S.first+'</span></div><div class="bar"><i style="width:'+(S.i/ROUNDS*100)+'%"></i></div>';
+}
+
+function mathQ(){
+var L=S.level,a,b,op,ans,txt;
+if(S.custom){var c=S.custom[S.i];a=c.a;b=c.b;op=c.op}else if(L===1){op=pick(['+','−']);a=rnd(9)+1;b=rnd(9)+1;if(op==='−'&&b>a){var t=a;a=b;b=t}}
+else if(L===2){op=pick(['+','−']);a=rnd(15)+5;b=rnd(12)+1;if(op==='−'&&b>a){var t2=a;a=b;b=t2}}
+else{op=pick(['×','×','+']);if(op==='×'){a=rnd(9)+2;b=rnd(9)+2}else{a=rnd(50)+20;b=rnd(40)+10}}
+ans=op==='+'?a+b:op==='−'?a-b:op==='÷'?a/b:a*b;
+txt=a+' '+op+' '+b+' = ?';
+var set={};set[ans]=1;
+var spread=L>=3&&op==='×'?10:6;
+while(Object.keys(set).length<4){var w=ans+rnd(spread*2+1)-spread;if(w>=0&&w!==ans)set[w]=1}
+var opts=shuffle(Object.keys(set).map(Number));
+var colors=['m','s','warn','bad'];
+app.innerHTML=head()+'<div class="card"><div class="q">'+txt+'</div><div class="opts">'+
+opts.map(function(o,i){return '<button class="'+colors[i]+'" data-v="'+o+'">'+o+'</button>'}).join('')+
+'</div><div class="msg" id="msg"></div></div>';
+document.getElementById('back').onclick=home;
+app.querySelectorAll('.opts button').forEach(function(btn){btn.onclick=function(){
+if(S.locked)return;
+if(+btn.dataset.v===ans){S.locked=true;if(S.tries===0)S.first++;cheer(btn)}
+else{S.tries++;btn.classList.add('shake');btn.disabled=true;btn.style.opacity=.3;msg('Try again! 💪')}
+}});
+}
+
+function spellQ(){
+var w=S.custom?S.custom[S.i]:S.words[S.i%S.words.length];
+S.cur=w[0];S.ans=[];S.used=[];S.pic=w[1];
+S.tiles=shuffle(w[0].split(''));
+if(S.tiles.join('')===w[0])S.tiles=S.tiles.reverse();
+drawSpell();
+setTimeout(function(){say(S.cur)},300);
+}
+
+function drawSpell(){
+var slots='';for(var i=0;i<S.cur.length;i++)slots+='<div class="slot">'+(S.ans[i]||'')+'</div>';
+app.innerHTML=head()+'<div class="card"><div class="pic" id="pic">'+S.pic+'</div><p class="sub">Spell the word! Tap the letters.</p>'+
+'<div class="slots" id="slots">'+slots+'</div><div class="tiles">'+
+S.tiles.map(function(l,i){return '<button data-i="'+i+'" '+(S.used.indexOf(i)>-1?'disabled':'')+'>'+l+'</button>'}).join('')+
+'</div><div class="row"><button class="warn" id="say">🔊 Hear it</button><button class="bad" id="del">⌫ Undo</button><button class="s" id="hint">💡 Hint</button></div><div class="msg" id="msg"></div></div>';
+document.getElementById('back').onclick=home;
+document.getElementById('say').onclick=function(){say(S.cur)};
+document.getElementById('del').onclick=function(){if(S.locked)return;if(S.ans.length){S.ans.pop();S.used.pop();drawSpell()}};
+document.getElementById('hint').onclick=function(){
+if(S.locked)return;S.tries++;
+var ok=S.ans.join('')===S.cur.slice(0,S.ans.length);
+if(!ok){S.ans=[];S.used=[]}
+var need=S.cur[S.ans.length];
+for(var i=0;i<S.tiles.length;i++){if(S.used.indexOf(i)<0&&S.tiles[i]===need){S.ans.push(need);S.used.push(i);break}}
+drawSpell();check();
+};
+app.querySelectorAll('.tiles button').forEach(function(b){b.onclick=function(){
+if(S.locked)return;
+var i=+b.dataset.i;S.ans.push(S.tiles[i]);S.used.push(i);drawSpell();check();
+}});
+}
+
+function check(){
+if(S.ans.length<S.cur.length)return;
+if(S.ans.join('')===S.cur){S.locked=true;if(S.tries===0)S.first++;say(S.cur);cheer(document.getElementById('pic'))}
+else{S.tries++;var s=document.getElementById('slots');s.classList.add('shake');msg('Oops, try again! 💪');setTimeout(function(){S.ans=[];S.used=[];drawSpell()},700)}
+}
+
+function msg(t){var m=document.getElementById('msg');if(m)m.textContent=t}
+function cheer(el){
+el.classList.add('pop');msg(pick(CHEERS));
+setTimeout(function(){S.i++;next()},1200);
+}
+
+function finish(){
+var n=S.first>=ROUNDS-1?3:S.first>=ROUNDS*0.6?2:1;
+total+=n;
+try{localStorage.setItem('bb_stars',String(total))}catch(e){}
+var star='';for(var i=0;i<3;i++)star+=i<n?'⭐':'☆';
+app.innerHTML='<div class="mascot">🏆</div><h1>All done!</h1><div class="card"><div class="stars">'+star+'</div>'+
+'<p class="sub" style="font-size:1.3rem">You got '+S.first+' of '+ROUNDS+' on the first try!</p><p class="sub">Stars to spend: ⭐ '+bal()+'</p></div>'+
+'<button class="big ok" id="again">Play again 🔁</button><button class="big warn" id="rw">Spend stars 🎁</button><button class="big m" id="menu">Home 🏠</button>';
+document.getElementById('again').onclick=function(){start(S.mode)};
+document.getElementById('menu').onclick=home;
+document.getElementById('rw').onclick=function(){rewards()};
+}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function jget(k){try{return JSON.parse(lsGet(k,'[]'))||[]}catch(e){return[]}}
+function bal(){return total-(parseInt(lsGet('bb_spent','0'),10)||0)}
+function spend(c){lsSet('bb_spent',String((parseInt(lsGet('bb_spent','0'),10)||0)+c))}
+function mascot(){return lsGet('bb_mascot','🦉')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shelf(){var o=jget('bb_own').filter(function(e){return e!==mascot()});return o.length?'<div class="row" style="font-size:2rem;margin:4px 0 12px">'+o.join(' ')+'</div>':''}
+function parseWords(t){var out=[];t.split(/\n/).forEach(function(l){var p=l.split(/[,;\t]/);var w=p[0].trim().toLowerCase().replace(/[^\p{L}]/gu,'');if(w.length>=2&&w.length<=14)out.push([w,(p[1]||'').trim()||'📝'])});return out}
+function parseMath(t){var out=[];t.split(/\n/).forEach(function(l){var m=l.replace(/=.*$/,'').match(/^\s*(\d+)\s*([+\-−x×*\/÷])\s*(\d+)\s*$/i);if(!m)return;var op=m[2].toLowerCase();op=op==='-'?'−':(op==='x'||op==='*')?'×':op==='/'?'÷':op;var a=+m[1],b=+m[3];if(op==='−'&&b>a){var t2=a;a=b;b=t2}if(op==='÷'&&(b===0||a%b))return;out.push({a:a,b:b,op:op})});return out}
+
+function lists(note){
+app.innerHTML='<div class="top"><button class="link" id="back">← Home</button></div><h1>📚 My Study Lists</h1><p class="sub">'+(note||'Add what you are studying, then pick 📚 My List on the home screen!')+'</p>'+
+'<div class="card"><b>🔤 Spelling words</b><p class="sub">One word per line. Add a picture with a comma, like apple, 🍎</p><textarea id="tw" rows="6">'+esc(lsGet('bb_words',''))+'</textarea><div class="row"><label class="btn warn">📂 Load file<input type="file" id="fw" accept=".txt,.csv" hidden></label><button class="ok" id="sw">Save words</button></div></div>'+
+'<div class="card"><b>🔢 Math problems</b><p class="sub">One per line, like 7 x 8 or 12 + 15. You can use + − x ÷</p><textarea id="tm" rows="6">'+esc(lsGet('bb_math',''))+'</textarea><div class="row"><input id="tn" type="number" min="1" max="20" placeholder="Table #"><button class="s" id="tt">Add ×1 to ×12</button></div><div class="row" style="margin-top:8px"><label class="btn warn">📂 Load file<input type="file" id="fm" accept=".txt,.csv" hidden></label><button class="ok" id="sm">Save math</button></div></div><div class="msg" id="msg"></div>';
+document.getElementById('back').onclick=home;
+var tw=document.getElementById('tw'),tm=document.getElementById('tm');
+function load(inp,ta){inp.onchange=function(){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+String(r.result)};r.readAsText(f)}}
+load(document.getElementById('fw'),tw);load(document.getElementById('fm'),tm);
+document.getElementById('sw').onclick=function(){lsSet('bb_words',tw.value);msg('Saved '+parseWords(tw.value).length+' words ✅')};
+document.getElementById('sm').onclick=function(){lsSet('bb_math',tm.value);msg('Saved '+parseMath(tm.value).length+' problems ✅')};
+document.getElementById('tt').onclick=function(){var n=parseInt(document.getElementById('tn').value,10);if(!n)return;var s='';for(var i=1;i<=12;i++)s+=n+' x '+i+'\n';tm.value=(tm.value.trim()?tm.value.trim()+'\n':'')+s};
+}
+
+var SHOP=[['🐱','Kitty',5,'m'],['🐶','Puppy',5,'m'],['🦊','Fox',8,'m'],['🐼','Panda',10,'m'],['🦄','Unicorn',15,'m'],['🐉','Dragon',20,'m'],['🌈','Rainbow',3,'s'],['🍦','Ice cream',3,'s'],['🚀','Rocket',4,'s'],['🎨','Paints',4,'s'],['🪁','Kite',5,'s'],['👑','Crown',6,'s'],['🏅','Medal',8,'s'],['💎','Diamond',12,'s']];
+function rewards(note){
+var own=jget('bb_own'),real=jget('bb_real'),b=bal(),next=null;
+SHOP.forEach(function(x){if(own.indexOf(x[0])<0&&(!next||x[2]<next[2]))next=x});
+var h='<div class="top"><button class="link" id="back">← Home</button><span>⭐ '+b+'</span></div><h1>🎁 Rewards</h1><p class="sub">'+(note||(next?'Next goal: '+next[0]+' '+next[1]+' ('+next[2]+' ⭐)':'You own everything! 🎉'))+'</p>';
+if(next)h+='<div class="bar"><i style="width:'+Math.min(100,b/next[2]*100)+'%"></i></div>';
+h+='<div class="card"><b>🛍️ Shop</b><div class="shop">'+SHOP.map(function(x,i){var o=own.indexOf(x[0])>-1;return '<button class="item '+(o?'own':b>=x[2]?'can':'no')+'" data-i="'+i+'"><span>'+x[0]+'</span><small>'+(o?(x[3]==='m'?(mascot()===x[0]?'Using ✔':'Use me'):'Owned ✔'):x[2]+' ⭐')+'</small></button>'}).join('')+'</div></div>';
+h+='<div class="card"><b>🏡 Family rewards</b><p class="sub">Grown-ups: add a real treat and set its star price.</p>'+real.map(function(r,i){return '<div class="row" style="margin:8px 0"><span style="flex:1;align-self:center">'+esc(r.n)+' · '+r.c+' ⭐</span><button class="ok" data-r="'+i+'">Claim</button><button class="bad" data-x="'+i+'">✕</button></div>'}).join('')+'<div class="row"><input id="rn" placeholder="Movie night" maxlength="30"><input id="rc" type="number" min="1" placeholder="⭐ cost"><button class="s" id="ra">Add</button></div></div><div class="msg" id="msg"></div>';
+app.innerHTML=h;
+document.getElementById('back').onclick=home;
+app.querySelectorAll('.item').forEach(function(el){el.onclick=function(){
+var x=SHOP[+el.dataset.i];
+if(own.indexOf(x[0])>-1){if(x[3]==='m')lsSet('bb_mascot',x[0]);return rewards(x[3]==='m'?'Say hi to your buddy '+x[0]:'')}
+if(b<x[2])return msg('Need '+(x[2]-b)+' more ⭐ Keep playing!');
+spend(x[2]);own.push(x[0]);lsSet('bb_own',JSON.stringify(own));if(x[3]==='m')lsSet('bb_mascot',x[0]);rewards('🎉 You got '+x[0]+' '+x[1]+'!')}});
+app.querySelectorAll('[data-r]').forEach(function(el){el.onclick=function(){var r=real[+el.dataset.r];if(b<r.c)return msg('Need '+(r.c-b)+' more ⭐');spend(r.c);rewards('🎉 Enjoy: '+r.n+'! Show a grown-up.')}});
+app.querySelectorAll('[data-x]').forEach(function(el){el.onclick=function(){real.splice(+el.dataset.x,1);lsSet('bb_real',JSON.stringify(real));rewards()}});
+document.getElementById('ra').onclick=function(){var n=document.getElementById('rn').value.trim(),c=parseInt(document.getElementById('rc').value,10);if(!n||!c||c<1)return msg('Add a name and a star cost');real.push({n:n,c:c});lsSet('bb_real',JSON.stringify(real));rewards()};
+}
+home();
+</script>
+</body>
+</html>
